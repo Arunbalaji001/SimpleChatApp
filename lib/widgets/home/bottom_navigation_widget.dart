@@ -36,21 +36,21 @@ class _BottomNavigationWidgetState extends State<BottomNavigationWidget> {
               items: [
                 BottomNavigationBarItem(
                     icon: Padding(
-                      padding: const EdgeInsets.only(top: 8,bottom: 4),
+                      padding: const EdgeInsets.only(top: 12,bottom: 4),
                       child: Icon(Icons.message_outlined),
                     ),
                     label: 'Home',
                                   ),
                 BottomNavigationBarItem(
                     icon: Padding(
-                      padding: const EdgeInsets.only(top: 8,bottom: 4),
+                      padding: const EdgeInsets.only(top: 12,bottom: 4),
                       child: Icon(Icons.price_change_outlined),
                     ),
                     label: 'Offers'
                 ),
                 BottomNavigationBarItem(
                     icon: Padding(
-                      padding: const EdgeInsets.only(top: 8,bottom: 4),
+                      padding: const EdgeInsets.only(top: 12,bottom: 4),
                       child: Icon(Icons.settings_outlined),
                     ),
                     label: 'Settings'
@@ -59,6 +59,7 @@ class _BottomNavigationWidgetState extends State<BottomNavigationWidget> {
             );
           },
         ),
+        const SizedBox(height: 6,)
       ],
     );
   }
