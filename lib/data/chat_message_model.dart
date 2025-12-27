@@ -20,7 +20,7 @@ class ChatMessage {
   String time = createRandomTime();
   MsgType msgType;
 
-  ChatMessage({this.id, this.body, required this.msgType});
+  ChatMessage({this.id, this.body,this.time='Few seconds ago', required this.msgType});
 
   ChatMessage.fromJson(Map<String, dynamic> json,{required this.msgType}) {
     id = json['id'];

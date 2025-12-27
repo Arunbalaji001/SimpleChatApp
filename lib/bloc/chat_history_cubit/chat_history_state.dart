@@ -17,8 +17,17 @@ final class ChatHistoryLoading extends ChatHistoryState {
 final class ChatHistoryLoaded extends ChatHistoryState {
   final List<ChatMessage> msgs;
   const ChatHistoryLoaded({required this.msgs});
+
+  @override
+  bool operator ==(Object other) {
+    return other.hashCode==hashCode;
+  }
+
   @override
   List<Object> get props => [msgs];
+
+  @override
+  int get hashCode => identityHashCode(msgs);
 }
 
 final class ChatHistoryError extends ChatHistoryState {

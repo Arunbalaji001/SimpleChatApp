@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:http/http.dart' as http;
 import 'package:simple_chat_app/data/chat_message_model.dart';
 
@@ -36,9 +37,19 @@ class ChatHistoryCubit extends Cubit<ChatHistoryState> {
       allMsgs.add(receivedMsgs[i]);
       allMsgs.add(sentMsgs[i]);
     }
-    for(var x in allMsgs){
-      print('AS :: Type :: ${x.msgType}');
-    }
     emit(ChatHistoryLoaded(msgs: allMsgs));
   }
+
+  void addMsg({required String msg}){
+    if(state is ChatHistoryLoaded){
+      List<ChatMessage> msgs = state.props.first as List<ChatMessage>;
+      msgs.add(ChatMessage(body: msg, msgType: MsgType.sent));
+      List<ChatMessage> updatedMsgs= List.from(msgs);
+      emit(ChatHistoryLoaded(msgs: updatedMsgs));
+    }
+    else{
+      Fluttertoast.showToast(msg: 'Unknown error occured');
+    }
+  }
+
 }

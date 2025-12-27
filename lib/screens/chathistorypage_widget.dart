@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:simple_chat_app/bloc/chat_history_cubit/chat_history_cubit.dart';
 import 'package:simple_chat_app/data/chat_message_model.dart';
 import 'package:simple_chat_app/data/user_model.dart';
@@ -18,9 +19,14 @@ class ChathistorypageWidget extends StatefulWidget {
 
 class _ChathistorypageWidgetState extends State<ChathistorypageWidget> {
 
+  TextEditingController? userController;
+  ScrollController? scrollController;
+
 
   @override
   void initState() {
+    userController ??= TextEditingController();
+    scrollController ??= ScrollController();
     if( context.read<ChatHistoryCubit>().state is! ChatHistoryLoaded) {
       context.read<ChatHistoryCubit>().getChatData();
     }
@@ -167,129 +173,237 @@ class _ChathistorypageWidgetState extends State<ChathistorypageWidget> {
             builder: (context, historyState) {
               if(historyState is ChatHistoryLoaded){
                 List<ChatMessage> chatMessages= historyState.props.first as List<ChatMessage>;
-                return Container(
-                  padding: EdgeInsets.symmetric(vertical: 16,horizontal: 18),
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (scrollController!=null && scrollController!.hasClients) {
+                    scrollController?.animateTo(
+                      scrollController?.position.maxScrollExtent??0,
+                      duration: Duration(milliseconds: 250),
+                      curve: Curves.bounceOut
+                    );
+                  }
+                  else{
+                    print('AS :: Condition Failed');
+                  }
+                });
+                return SizedBox(
                   width: _screenWidth,
-                  child: ListView.builder(
-                    itemBuilder: (context, index) {
-                      ChatMessage chatMessage = chatMessages[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 24),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: chatMessage.msgType==MsgType.received?
-                          MainAxisAlignment.start: MainAxisAlignment.end,
-                          mainAxisSize: MainAxisSize.max,
-                          children: [
-                            if(chatMessage.msgType==MsgType.received)
-                            Container(
-                              height: 32,
-                              width: 32,
-                              clipBehavior: Clip.hardEdge,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.blue.shade800,
-                                      Colors.pink.shade600
-                                    ],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  )
-                              ),
-                              child: widget.chatPartner.imageUrl!=null?Image.network(
-                               widget.chatPartner.imageUrl.toString(),
-                                height: 32,
-                                width: 32,
-                                fit: BoxFit.cover,
-                                loadingBuilder: (context, child, loadingProgress) {
-                                  if (loadingProgress == null) return child;
-                                  return SizedBox(
-                                    height: 16,
-                                    width: 16,
-                                    child: Center(
-                                      child: CircularProgressIndicator(
-                                        color: Colors.white,
-                                        strokeWidth: 1.2,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: ListView.builder(
+                          controller: scrollController,
+                          padding:  EdgeInsets.symmetric(vertical: 16,horizontal: 18),
+                          itemBuilder: (context, index) {
+                            ChatMessage chatMessage = chatMessages[index];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 24),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: chatMessage.msgType==MsgType.received?
+                                MainAxisAlignment.start: MainAxisAlignment.end,
+                                mainAxisSize: MainAxisSize.max,
+                                children: [
+                                  if(chatMessage.msgType==MsgType.received)
+                                  Container(
+                                    height: 32,
+                                    width: 32,
+                                    clipBehavior: Clip.hardEdge,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            Colors.blue.shade800,
+                                            Colors.pink.shade600
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        )
+                                    ),
+                                    child: widget.chatPartner.imageUrl!=null?Image.network(
+                                     widget.chatPartner.imageUrl.toString(),
+                                      height: 32,
+                                      width: 32,
+                                      fit: BoxFit.cover,
+                                      loadingBuilder: (context, child, loadingProgress) {
+                                        if (loadingProgress == null) return child;
+                                        return SizedBox(
+                                          height: 16,
+                                          width: 16,
+                                          child: Center(
+                                            child: CircularProgressIndicator(
+                                              color: Colors.white,
+                                              strokeWidth: 1.2,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ):Text(
+                                      nameInitial.toUpperCase(),
+                                      style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white
                                       ),
                                     ),
-                                  );
-                                },
-                              ):Text(
-                                nameInitial.toUpperCase(),
-                                style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white
-                                ),
-                              ),
-                            ),
-                            if(chatMessage.msgType==MsgType.received)
-                            const SizedBox(width: 12,),
-                            Column(
-                              crossAxisAlignment: (chatMessage.msgType==MsgType.received)?
-                              CrossAxisAlignment.start:
-                              CrossAxisAlignment.end,
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.only(
-                                      topRight: Radius.circular((chatMessage.msgType==MsgType.received)?12:0),
-                                      topLeft: Radius.circular((chatMessage.msgType==MsgType.sent)?12:0),
-                                      bottomLeft: Radius.circular(12),
-                                      bottomRight: Radius.circular(12),
+                                  ),
+                                  if(chatMessage.msgType==MsgType.received)
+                                  const SizedBox(width: 12,),
+                                  Column(
+                                    crossAxisAlignment: (chatMessage.msgType==MsgType.received)?
+                                    CrossAxisAlignment.start:
+                                    CrossAxisAlignment.end,
+                                    children: [
+                                      Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.only(
+                                            topRight: Radius.circular((chatMessage.msgType==MsgType.received)?12:0),
+                                            topLeft: Radius.circular((chatMessage.msgType==MsgType.sent)?12:0),
+                                            bottomLeft: Radius.circular(12),
+                                            bottomRight: Radius.circular(12),
+                                          ),
+                                          color: Colors.grey.shade200
+                                        ),
+                                        child: Text(
+                                          chatMessage.body.toString()
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4,),
+                                      Text(
+                                          chatMessage.time.toString(),
+                                          style: Theme.of(context).textTheme.bodySmall?.apply(
+                                            color: Colors.blueGrey
+                                          ),
+                                      ),
+                                    ],
+                                  ),
+                                  if(chatMessage.msgType==MsgType.sent)
+                                    const SizedBox(width: 12,),
+                                  if(chatMessage.msgType==MsgType.sent)
+                                    Container(
+                                      height: 32,
+                                      width: 32,
+                                      clipBehavior: Clip.hardEdge,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          gradient: LinearGradient(
+                                            colors: [
+                                              Colors.pink.shade600,
+                                              Colors.blue.shade800,
+                                            ],
+                                            begin: Alignment.topRight,
+                                            end: Alignment.bottomLeft,
+                                          )
+                                      ),
+                                      child: Text(
+                                        'A',
+                                        style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white
+                                        ),
+                                      ),
                                     ),
-                                    color: Colors.grey.shade200
-                                  ),
-                                  child: Text(
-                                    chatMessage.body.toString()
-                                  ),
-                                ),
-                                const SizedBox(height: 4,),
-                                Text(
-                                    chatMessage.time.toString(),
-                                    style: Theme.of(context).textTheme.bodySmall?.apply(
-                                      color: Colors.blueGrey
-                                    ),
-                                ),
-                              ],
-                            ),
-                            if(chatMessage.msgType==MsgType.sent)
-                              const SizedBox(width: 12,),
-                            if(chatMessage.msgType==MsgType.sent)
-                              Container(
-                                height: 32,
-                                width: 32,
-                                clipBehavior: Clip.hardEdge,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        Colors.pink.shade600,
-                                        Colors.blue.shade800,
-                                      ],
-                                      begin: Alignment.topRight,
-                                      end: Alignment.bottomLeft,
-                                    )
-                                ),
-                                child: Text(
-                                  'A',
-                                  style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white
-                                  ),
-                                ),
-                              ),
 
+                                ],
+                              ),
+                            );
+                          },
+                          itemCount: chatMessages.length,
+                        ),
+                      ),
+                      Container(
+                        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.blueGrey.shade100,
+                          border: Border(
+                            top: BorderSide(
+                              color: Colors.blueGrey.shade100,
+                              width: 1
+                            )
+                          )
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                  controller: userController,
+                                  decoration: InputDecoration(
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    hintText: 'Type your message',
+                                  )
+                              ),
+                            ),
+                            const SizedBox(width: 8,),
+                            InkWell(
+                              onTap: () {
+                                if(userController!=null && userController!.text.isNotEmpty){
+                                  context.read<ChatHistoryCubit>().addMsg(msg: userController?.text??'');
+                                  userController?.clear();
+
+                                  Fluttertoast.showToast(
+                                      msg: "Message Sent",
+                                      toastLength: Toast.LENGTH_SHORT,
+                                      gravity: ToastGravity.CENTER,
+                                      timeInSecForIosWeb: 1,
+                                      backgroundColor: Colors.red,
+                                      textColor: Colors.white,
+                                      fontSize: 16.0
+                                  );
+                                }
+                                else{
+                                  Fluttertoast.showToast(
+                                      msg: "Unable to send msg, check input",
+                                      toastLength: Toast.LENGTH_SHORT,
+                                      gravity: ToastGravity.CENTER,
+                                      timeInSecForIosWeb: 1,
+                                      backgroundColor: Colors.red,
+                                      textColor: Colors.white,
+                                      fontSize: 16.0
+                                  );
+                                }
+                              },
+                              child: Container(
+                                // margin: EdgeInsets.symmetric(horizontal: 56),
+                                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: Colors.blueGrey,
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                      color: Colors.white,
+                                      width: 1
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'Send',
+                                      style: Theme.of(context).textTheme.bodyLarge?.apply(
+                                          color: Colors.white,
+                                          fontWeightDelta: 2
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8,),
+                                    Icon(
+                                      Icons.send,
+                                      color: Colors.white,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
                           ],
                         ),
-                      );
-                    },
-                    itemCount: chatMessages.length,
+                      )
+                    ],
                   ),
                 );
               }
@@ -322,5 +436,12 @@ class _ChathistorypageWidgetState extends State<ChathistorypageWidget> {
             },),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    userController?.dispose();
+    scrollController?.dispose();
+    super.dispose();
   }
 }
