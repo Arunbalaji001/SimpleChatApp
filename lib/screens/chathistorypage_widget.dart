@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:simple_chat_app/bloc/chat_history_cubit/chat_history_cubit.dart';
+import 'package:simple_chat_app/data/chat_message_model.dart';
 import 'package:simple_chat_app/data/user_model.dart';
 
 class ChathistorypageWidget extends StatefulWidget {
@@ -14,6 +17,16 @@ class ChathistorypageWidget extends StatefulWidget {
 }
 
 class _ChathistorypageWidgetState extends State<ChathistorypageWidget> {
+
+
+  @override
+  void initState() {
+    if( context.read<ChatHistoryCubit>().state is! ChatHistoryLoaded) {
+      context.read<ChatHistoryCubit>().getChatData();
+    }
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     double _screenHeight = MediaQuery.of(context).size.height;
@@ -127,16 +140,17 @@ class _ChathistorypageWidgetState extends State<ChathistorypageWidget> {
               const SizedBox(width: 16,),
               Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Name',
+                    userName,
                     style: Theme.of(context).textTheme.bodyMedium?.apply(
                         fontSizeDelta: 3
                     ),
                   ),
                   const SizedBox(height: 4,),
                   Text(
-                      'Online',
+                      widget.chatPartner.lastSeen,
                       style: Theme.of(context).textTheme.bodyMedium?.apply(
                         color: Colors.blueGrey
                       )
@@ -147,6 +161,165 @@ class _ChathistorypageWidgetState extends State<ChathistorypageWidget> {
           ),
         ),
 
+      ),
+      body: SafeArea(
+        child: BlocBuilder<ChatHistoryCubit, ChatHistoryState>(
+            builder: (context, historyState) {
+              if(historyState is ChatHistoryLoaded){
+                List<ChatMessage> chatMessages= historyState.props.first as List<ChatMessage>;
+                return Container(
+                  padding: EdgeInsets.symmetric(vertical: 16,horizontal: 18),
+                  width: _screenWidth,
+                  child: ListView.builder(
+                    itemBuilder: (context, index) {
+                      ChatMessage chatMessage = chatMessages[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 24),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: chatMessage.msgType==MsgType.received?
+                          MainAxisAlignment.start: MainAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.max,
+                          children: [
+                            if(chatMessage.msgType==MsgType.received)
+                            Container(
+                              height: 32,
+                              width: 32,
+                              clipBehavior: Clip.hardEdge,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Colors.blue.shade800,
+                                      Colors.pink.shade600
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  )
+                              ),
+                              child: widget.chatPartner.imageUrl!=null?Image.network(
+                               widget.chatPartner.imageUrl.toString(),
+                                height: 32,
+                                width: 32,
+                                fit: BoxFit.cover,
+                                loadingBuilder: (context, child, loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return SizedBox(
+                                    height: 16,
+                                    width: 16,
+                                    child: Center(
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeWidth: 1.2,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ):Text(
+                                nameInitial.toUpperCase(),
+                                style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white
+                                ),
+                              ),
+                            ),
+                            if(chatMessage.msgType==MsgType.received)
+                            const SizedBox(width: 12,),
+                            Column(
+                              crossAxisAlignment: (chatMessage.msgType==MsgType.received)?
+                              CrossAxisAlignment.start:
+                              CrossAxisAlignment.end,
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.only(
+                                      topRight: Radius.circular((chatMessage.msgType==MsgType.received)?12:0),
+                                      topLeft: Radius.circular((chatMessage.msgType==MsgType.sent)?12:0),
+                                      bottomLeft: Radius.circular(12),
+                                      bottomRight: Radius.circular(12),
+                                    ),
+                                    color: Colors.grey.shade200
+                                  ),
+                                  child: Text(
+                                    chatMessage.body.toString()
+                                  ),
+                                ),
+                                const SizedBox(height: 4,),
+                                Text(
+                                    chatMessage.time.toString(),
+                                    style: Theme.of(context).textTheme.bodySmall?.apply(
+                                      color: Colors.blueGrey
+                                    ),
+                                ),
+                              ],
+                            ),
+                            if(chatMessage.msgType==MsgType.sent)
+                              const SizedBox(width: 12,),
+                            if(chatMessage.msgType==MsgType.sent)
+                              Container(
+                                height: 32,
+                                width: 32,
+                                clipBehavior: Clip.hardEdge,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Colors.pink.shade600,
+                                        Colors.blue.shade800,
+                                      ],
+                                      begin: Alignment.topRight,
+                                      end: Alignment.bottomLeft,
+                                    )
+                                ),
+                                child: Text(
+                                  'A',
+                                  style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white
+                                  ),
+                                ),
+                              ),
+
+                          ],
+                        ),
+                      );
+                    },
+                    itemCount: chatMessages.length,
+                  ),
+                );
+              }
+              else if(historyState is ChatHistoryLoading|| historyState is ChatHistoryInitial){
+                return Container(
+                  alignment: Alignment.center,
+                  child: SizedBox(
+                    height: 24,
+                    width: 24,
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: Colors.blueGrey,
+                      ),
+                    ),
+                  ),
+                );
+              }
+              else{
+                return Container(
+                  alignment: Alignment.center,
+                  child: SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: Text(
+                          'Unable to load messages, try again later'
+                      )
+                  ),
+                );
+              }
+            },),
       ),
     );
   }
