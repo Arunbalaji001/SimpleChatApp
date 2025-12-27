@@ -48,7 +48,7 @@ class ChatHistoryCubit extends Cubit<ChatHistoryState> {
       emit(ChatHistoryLoaded(msgs: updatedMsgs));
     }
     else{
-      Fluttertoast.showToast(msg: 'Unknown error occured');
+      Fluttertoast.showToast(msg: 'Unknown error occured',gravity: ToastGravity.BOTTOM);
     }
   }
 

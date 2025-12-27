@@ -49,18 +49,23 @@ class _ChatsContentPageState extends State<ChatsContentPage> with AutomaticKeepA
                               height: 64,
                               width: 64,
                               fit: BoxFit.cover,
-                              loadingBuilder: (context, child, loadingProgress) {
-                                if (loadingProgress == null) return child;
-                                return SizedBox(
-                                  height: 16,
-                                  width: 16,
-                                  child: Center(
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 1.2,
+                              frameBuilder: (context, child, frame, _) {
+                                if (frame == null) {
+                                  return Container(
+                                    alignment: Alignment.center,
+                                    child: SizedBox(
+                                      height: 18,
+                                      width: 18,
+                                      child: const Center(
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 1.5,
+                                          color: Colors.white,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                );
+                                  );
+                                }
+                                return child;
                               },
                             ):Text(
                               nameInitial.toUpperCase(),

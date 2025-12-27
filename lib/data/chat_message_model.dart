@@ -4,7 +4,7 @@ final random = Random();
 
 
   final options = [
-    "Online",
+    "Few Secs ago",
     "5 minutes ago",
     "10 minutes ago",
     "30 minutes ago",

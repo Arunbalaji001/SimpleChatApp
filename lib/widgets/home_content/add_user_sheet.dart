@@ -73,9 +73,9 @@ class _AddUserSheetState extends State<AddUserSheet> {
                       Fluttertoast.showToast(
                           msg: "User :: ${userController?.text.toString()} added",
                           toastLength: Toast.LENGTH_SHORT,
-                          gravity: ToastGravity.CENTER,
+                          gravity: ToastGravity.BOTTOM,
                           timeInSecForIosWeb: 1,
-                          backgroundColor: Colors.red,
+                          backgroundColor: Colors.green.shade600,
                           textColor: Colors.white,
                           fontSize: 16.0
                       );
@@ -85,7 +85,7 @@ class _AddUserSheetState extends State<AddUserSheet> {
                       Fluttertoast.showToast(
                           msg: "Unable to add user, check input",
                           toastLength: Toast.LENGTH_SHORT,
-                          gravity: ToastGravity.CENTER,
+                          gravity: ToastGravity.BOTTOM,
                           timeInSecForIosWeb: 1,
                           backgroundColor: Colors.red,
                           textColor: Colors.white,

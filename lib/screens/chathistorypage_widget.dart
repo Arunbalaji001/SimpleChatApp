@@ -41,133 +41,7 @@ class _ChathistorypageWidgetState extends State<ChathistorypageWidget> {
     String nameInitial= userName[0];
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: PreferredSize(
-        preferredSize: Size(_screenWidth, 96),
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 18
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                offset: Offset(0, 2),
-                blurRadius: 4,
-                spreadRadius: 4
-              )
-            ]
-          ),
-          child: Row(
-            children: [
-              InkWell(
-                onTap: ()=> Navigator.of(context).pop(),
-                child: Container(
-                  height: 48,
-                  width: 48,
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.arrow_back,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 24,),
-              SizedBox(
-                height: 48,
-                width: 48,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Container(
-                        height: 48,
-                        width: 48,
-                        clipBehavior: Clip.hardEdge,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              colors: [
-                                Colors.blue.shade800,
-                                Colors.pink.shade600
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            )
-                        ),
-                        child:widget.chatPartner.imageUrl!=null?Image.network(
-                          widget.chatPartner.imageUrl.toString(),
-                          height: 48,
-                          width: 48,
-                          fit: BoxFit.cover,
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return SizedBox(
-                              height: 16,
-                              width: 16,
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 1.2,
-                                ),
-                              ),
-                            );
-                          },
-                        ):Text(
-                          nameInitial.toUpperCase(),
-                          style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white
-                          ),
-                        ),
-                      ),
-                    ),
-                    widget.chatPartner.lastSeen=='Online'?
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        height: 18,
-                        width: 18,
-                        decoration: BoxDecoration(
-                            border: Border.all(
-                                color: Colors.white,
-                                width: 2
-                            ),
-                            shape: BoxShape.circle,
-                            color: Colors.green.shade300
-                        ),
-                      ),
-                    ):SizedBox()
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16,),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    userName,
-                    style: Theme.of(context).textTheme.bodyMedium?.apply(
-                        fontSizeDelta: 3
-                    ),
-                  ),
-                  const SizedBox(height: 4,),
-                  Text(
-                      widget.chatPartner.lastSeen,
-                      style: Theme.of(context).textTheme.bodyMedium?.apply(
-                        color: Colors.blueGrey
-                      )
-                  )
-                ],
-              ),
-            ],
-          ),
-        ),
-
-      ),
+      appBar: _buildAppBar(_screenWidth, context, nameInitial, userName),
       body: SafeArea(
         child: BlocBuilder<ChatHistoryCubit, ChatHistoryState>(
             builder: (context, historyState) {
@@ -225,18 +99,23 @@ class _ChathistorypageWidgetState extends State<ChathistorypageWidget> {
                                       height: 32,
                                       width: 32,
                                       fit: BoxFit.cover,
-                                      loadingBuilder: (context, child, loadingProgress) {
-                                        if (loadingProgress == null) return child;
-                                        return SizedBox(
-                                          height: 16,
-                                          width: 16,
-                                          child: Center(
-                                            child: CircularProgressIndicator(
-                                              color: Colors.white,
-                                              strokeWidth: 1.2,
+                                      frameBuilder: (context, child, frame, _) {
+                                        if (frame == null) {
+                                          return Container(
+                                            alignment: Alignment.center,
+                                            child: SizedBox(
+                                              height: 18,
+                                              width: 18,
+                                              child: const Center(
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 1.5,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
                                             ),
-                                          ),
-                                        );
+                                          );
+                                        }
+                                        return child;
                                       },
                                     ):Text(
                                       nameInitial.toUpperCase(),
@@ -350,9 +229,9 @@ class _ChathistorypageWidgetState extends State<ChathistorypageWidget> {
                                   Fluttertoast.showToast(
                                       msg: "Message Sent",
                                       toastLength: Toast.LENGTH_SHORT,
-                                      gravity: ToastGravity.CENTER,
+                                      gravity: ToastGravity.BOTTOM,
                                       timeInSecForIosWeb: 1,
-                                      backgroundColor: Colors.red,
+                                      backgroundColor: Colors.green.shade600,
                                       textColor: Colors.white,
                                       fontSize: 16.0
                                   );
@@ -361,7 +240,7 @@ class _ChathistorypageWidgetState extends State<ChathistorypageWidget> {
                                   Fluttertoast.showToast(
                                       msg: "Unable to send msg, check input",
                                       toastLength: Toast.LENGTH_SHORT,
-                                      gravity: ToastGravity.CENTER,
+                                      gravity: ToastGravity.BOTTOM,
                                       timeInSecForIosWeb: 1,
                                       backgroundColor: Colors.red,
                                       textColor: Colors.white,
@@ -435,6 +314,144 @@ class _ChathistorypageWidgetState extends State<ChathistorypageWidget> {
               }
             },),
       ),
+    );
+  }
+
+  PreferredSize _buildAppBar(double _screenWidth, BuildContext context, String nameInitial, String userName) {
+    return PreferredSize(
+      preferredSize: Size(_screenWidth, 96),
+      child: SafeArea(
+        bottom: false,
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 18
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                offset: Offset(0, 2),
+                blurRadius: 2,
+                spreadRadius: 2
+              )
+            ]
+          ),
+          child: Row(
+            children: [
+              InkWell(
+                onTap: ()=> Navigator.of(context).pop(),
+                child: Container(
+                  height: 48,
+                  width: 48,
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.arrow_back,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12,),
+              SizedBox(
+                height: 48,
+                width: 48,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Container(
+                        height: 48,
+                        width: 48,
+                        clipBehavior: Clip.hardEdge,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.blue.shade800,
+                                Colors.pink.shade600
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            )
+                        ),
+                        child:widget.chatPartner.imageUrl!=null?Image.network(
+                          widget.chatPartner.imageUrl.toString(),
+                          height: 48,
+                          width: 48,
+                          fit: BoxFit.cover,
+                          frameBuilder: (context, child, frame, _) {
+                            if (frame == null) {
+                              return Container(
+                                alignment: Alignment.center,
+                                child: SizedBox(
+                                  height: 18,
+                                  width: 18,
+                                  child: const Center(
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 1.5,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+                            return child;
+                          },
+                        ):Text(
+                          nameInitial.toUpperCase(),
+                          style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white
+                          ),
+                        ),
+                      ),
+                    ),
+                    widget.chatPartner.lastSeen=='Online'?
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: Container(
+                        height: 18,
+                        width: 18,
+                        decoration: BoxDecoration(
+                            border: Border.all(
+                                color: Colors.white,
+                                width: 2
+                            ),
+                            shape: BoxShape.circle,
+                            color: Colors.green.shade300
+                        ),
+                      ),
+                    ):SizedBox()
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16,),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    userName,
+                    style: Theme.of(context).textTheme.bodyMedium?.apply(
+                        fontSizeDelta: 3
+                    ),
+                  ),
+                  const SizedBox(height: 4,),
+                  Text(
+                      widget.chatPartner.lastSeen,
+                      style: Theme.of(context).textTheme.bodyMedium?.apply(
+                        color: Colors.blueGrey
+                      )
+                  )
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+
     );
   }
 

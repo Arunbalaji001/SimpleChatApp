@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:simple_chat_app/bloc/homecontent_tab_cubit/home_content_tab_cubit.dart';
 import 'package:simple_chat_app/screens/contentpage_widgets/chats_content_page.dart';
@@ -15,6 +16,7 @@ class HomepageContentWidget extends StatefulWidget {
 class _HomepageContentWidgetState extends State<HomepageContentWidget> with SingleTickerProviderStateMixin{
 
   TabController? homeContentTabController;
+  bool _showTabBar = true;
   List<Widget> contentScreens = [
     const UsersContentPage(key: PageStorageKey('usersTab'),),
     const ChatsContentPage(key: PageStorageKey('chatsTab'),)
@@ -42,54 +44,46 @@ class _HomepageContentWidgetState extends State<HomepageContentWidget> with Sing
         alignment: Alignment.center,
         child: Column(
           children: [
-            const SizedBox(height: 24,),
-            Container(
-              child: IntrinsicWidth(
-                child: Container(
-                  height: 40,
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F3F5),
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: TabBar(
-                    controller: homeContentTabController,
-                    dividerColor: Colors.transparent,
-                    tabAlignment: TabAlignment.start,
-                    indicator: const CustomTabIndicator(
-                      indicatorColor: Colors.white,
-                      indicatorHeight: 30,
-                      insets: EdgeInsets.symmetric(horizontal: 24),
-                      tabBarIndicatorSize: TabBarIndicatorSize.label,
-                      padding: EdgeInsets.symmetric(horizontal: 16)
-                    ),
-                    indicatorSize: TabBarIndicatorSize.label,
-                    labelColor: Colors.black,
-                    unselectedLabelColor: Colors.grey,
-                    isScrollable: true,
-                    labelStyle: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
-                    tabs: const [
-                      Tab(text: 'Users'),
-                      Tab(text: 'Chat History'),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16,),
-            Container(
-              color: Colors.grey.withAlpha(24),
-              height: 1,
-              width: MediaQuery.of(context).size.width,
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              child: _showTabBar
+                  ? Column(
+                children: [
+                  const SizedBox(height: 24),
+                  _buildTabbar(context),
+                  const SizedBox(height: 16),
+                  _buildDivider(context),
+                  const SizedBox(height: 16),
+                ],
+              )
+                  : const SizedBox.shrink(),
             ),
            Expanded(
                child: Padding(
-                 padding: const EdgeInsets.only(top: 24),
-                 child: TabBarView(
-                     controller: homeContentTabController,
-                     children: contentScreens,
+                 padding: const EdgeInsets.only(top: 8),
+                 child: NotificationListener<ScrollNotification>(
+                   onNotification: (notification) {
+                     if (notification is UserScrollNotification) {
+                       if (notification.metrics.axis != Axis.vertical) {
+                         return false;
+                       }
+                       if (notification.direction == ScrollDirection.reverse) {
+                         if (_showTabBar) {
+                           setState(() => _showTabBar = false);
+                         }
+                       } else if (notification.direction == ScrollDirection.forward) {
+                         if (!_showTabBar) {
+                           setState(() => _showTabBar = true);
+                         }
+                       }
+                     }
+                     return false;
+                   },
+                   child: TabBarView(
+                       controller: homeContentTabController,
+                       children: contentScreens,
+                   ),
                  ),
                )
            )
@@ -97,6 +91,52 @@ class _HomepageContentWidgetState extends State<HomepageContentWidget> with Sing
         ),
       ),
     );
+  }
+
+  Container _buildTabbar(BuildContext context) {
+    return Container(
+            child: IntrinsicWidth(
+              child: Container(
+                height: 40,
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F3F5),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: TabBar(
+                  controller: homeContentTabController,
+                  dividerColor: Colors.transparent,
+                  tabAlignment: TabAlignment.start,
+                  indicator: const CustomTabIndicator(
+                    indicatorColor: Colors.white,
+                    indicatorHeight: 30,
+                    insets: EdgeInsets.symmetric(horizontal: 24),
+                    tabBarIndicatorSize: TabBarIndicatorSize.label,
+                    padding: EdgeInsets.symmetric(horizontal: 16)
+                  ),
+                  indicatorSize: TabBarIndicatorSize.label,
+                  labelColor: Colors.black,
+                  unselectedLabelColor: Colors.grey,
+                  isScrollable: true,
+                  labelStyle: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                  ),
+                  tabs: const [
+                    Tab(text: 'Users'),
+                    Tab(text: 'Chat History'),
+                  ],
+                ),
+              ),
+            ),
+          );
+  }
+
+  Container _buildDivider(BuildContext context) {
+    return Container(
+            color: Colors.grey.withAlpha(24),
+            height: 1,
+            width: MediaQuery.of(context).size.width,
+          );
   }
 
   @override
