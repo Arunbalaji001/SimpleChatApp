@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:simple_chat_app/bloc/users_cubit/users_cubit.dart';
 import 'package:simple_chat_app/data/user_model.dart';
 
+import '../chathistorypage_widget.dart';
+
 class ChatsContentPage extends StatefulWidget {
   const ChatsContentPage({super.key});
 
@@ -21,111 +23,116 @@ class _ChatsContentPageState extends State<ChatsContentPage> with AutomaticKeepA
             itemBuilder: (context, index) {
               String userName= users[index].name;
               String nameInitial= userName[0];
-              return Container(
-                padding: EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-                child: Row(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          height: 64,
-                          width: 64,
-                          clipBehavior: Clip.hardEdge,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.green.shade400
-                          ),
-                          child: users[index].imageUrl!=null?Image.network(
-                            users[index].imageUrl.toString(),
+              return InkWell(
+                onTap: () {
+                  Navigator.of(context).push(MaterialPageRoute(builder: (context) => ChathistorypageWidget(chatPartner: users[index],),));
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
                             height: 64,
                             width: 64,
-                            fit: BoxFit.cover,
-                            loadingBuilder: (context, child, loadingProgress) {
-                              if (loadingProgress == null) return child;
-                              return SizedBox(
-                                height: 16,
-                                width: 16,
-                                child: Center(
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 1.2,
+                            clipBehavior: Clip.hardEdge,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.green.shade400
+                            ),
+                            child: users[index].imageUrl!=null?Image.network(
+                              users[index].imageUrl.toString(),
+                              height: 64,
+                              width: 64,
+                              fit: BoxFit.cover,
+                              loadingBuilder: (context, child, loadingProgress) {
+                                if (loadingProgress == null) return child;
+                                return SizedBox(
+                                  height: 16,
+                                  width: 16,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 1.2,
+                                    ),
                                   ),
+                                );
+                              },
+                            ):Text(
+                              nameInitial.toUpperCase(),
+                              style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 18,),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                users[index].name,
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 16
                                 ),
-                              );
-                            },
-                          ):Text(
-                            nameInitial.toUpperCase(),
-                            style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 18,),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              users[index].name,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 16
                               ),
-                            ),
-                            const SizedBox(height: 4,),
-                            Text(
-                              users[index].lastMessage,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Colors.blueGrey,
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14
+                              const SizedBox(height: 4,),
+                              Text(
+                                users[index].lastMessage,
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: Colors.blueGrey,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 14
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-
-                      children: [
-                        Text(
-                          users[index].lastSeen,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Colors.blueGrey,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 14
+                            ],
                           ),
-                        ),
-                        if( users[index].unreadCount>=1)...[
-                        const SizedBox(height: 6,),
-                        Container(
-                          padding: EdgeInsets.all(6),
-                          clipBehavior: Clip.hardEdge,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                            color: Colors.lightBlue.shade800
-                          ),
-
-                          child: Text(
-                            users[index].unreadCount.toString(),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                
+                        children: [
+                          Text(
+                            users[index].lastSeen,
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Colors.white,
+                                color: Colors.blueGrey,
                                 fontWeight: FontWeight.w400,
-                                fontSize: 12
+                                fontSize: 14
                             ),
                           ),
-                        ),
-                                 ]
-                      ],
-                    ),
-                  ],
+                          if( users[index].unreadCount>=1)...[
+                          const SizedBox(height: 6,),
+                          Container(
+                            padding: EdgeInsets.all(6),
+                            clipBehavior: Clip.hardEdge,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                              color: Colors.lightBlue.shade800
+                            ),
+                
+                            child: Text(
+                              users[index].unreadCount.toString(),
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 12
+                              ),
+                            ),
+                          ),
+                                   ]
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
